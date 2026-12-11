@@ -41,12 +41,28 @@ Run one unit at a time: each unit's `conftest.py` puts that unit's `exercises/` 
 
 The tests turn on 64-bit floats (see the unit's `conftest.py`), because JAX defaults to 32-bit and the analytic checks need the precision.
 
+## The website
+
+The course reads best as a website, where the math is typeset with KaTeX: [mvarble.github.io/jax-numpyro-course](https://mvarble.github.io/jax-numpyro-course/). It's built from the Markdown files in this repository, which stay the source of truth: every page on the site is one of these files, and its address mirrors the file's path. Links to code and to `work/` go to the files on GitHub. GitHub builds and deploys the site on every push to `main`.
+
+The site lives in `site/` and is built with SvelteKit and the `mesearch` packages. To read it locally, run these from `site/`:
+
+```sh
+pnpm install
+pnpm dev        # a live preview at http://localhost:5173, which updates as files change
+pnpm build      # the finished site, written to site/build
+pnpm preview    # serves the finished site locally
+```
+
+Math is written in LaTeX, `$...$` inline and `$$...$$` for a display, with the display's dollar signs on their own lines and a blank line above and below. That way it renders on GitHub too. A display can be numbered with `@tag(name)` inside it and cited elsewhere as `[](eq:name)`; those two work on the site only.
+
 ## Layout
 
 ```
 README.md                  this file
 concept-map.md             what the course should eventually cover, with what's been covered
 pyproject.toml
+site/                      the website's code
 unit-NN-<topic>/
   README.md                the unit: question, readings, problems, open questions, what's next
   exercises/               stubs I fill in

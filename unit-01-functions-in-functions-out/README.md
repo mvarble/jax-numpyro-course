@@ -22,13 +22,13 @@ Optional: [The jaxpr language](https://docs.jax.dev/en/latest/601/jaxpr.html), i
 
 ## The problems
 
-Each problem lives in a file in `exercises/` with stubs that raise `NotImplementedError`, and is decided by the matching file in `tests/`. Run a single problem's tests with, for example, `pytest unit-01-functions-in-functions-out/tests/test_p1_jacobians.py`.
+Each problem lives in a file in `exercises/` with stubs that raise `NotImplementedError`, and is decided by the matching file in [`tests/`](tests/). Run a single problem's tests with, for example, `pytest unit-01-functions-in-functions-out/tests/test_p1_jacobians.py`.
 
 The tests run in 64-bit floats. JAX defaults to 32-bit, and `conftest.py` switches the default for this unit.
 
 ### Problem 1: Jacobians from JVPs and VJPs
 
-File: `exercises/p1_jacobians.py`.
+File: [`exercises/p1_jacobians.py`](exercises/p1_jacobians.py).
 
 A JVP computes one column-combination of the Jacobian, $J v$. A VJP computes one row-combination, $u^\top J$. Feeding each the standard basis gives the whole Jacobian, and `vmap` lets you feed the whole basis at once.
 
@@ -41,7 +41,7 @@ Mind the orientation. One of the two comes out of `vmap` transposed unless you a
 
 ### Problem 2: Hessian-vector products three ways
 
-File: `exercises/p2_hvp.py`.
+File: [`exercises/p2_hvp.py`](exercises/p2_hvp.py).
 
 For a scalar function $f : \mathbb{R}^n \to \mathbb{R}$, the Hessian-vector product $H_f(x)\,v$ can be computed without ever forming $H_f(x)$. There are three natural compositions:
 
@@ -55,7 +55,7 @@ For a scalar function $f : \mathbb{R}^n \to \mathbb{R}$, the Hessian-vector prod
 
 ### Problem 3: A Gaussian as a pytree
 
-File: `exercises/p3_gaussians.py`.
+File: [`exercises/p3_gaussians.py`](exercises/p3_gaussians.py).
 
 Pytrees are JAX's data model: anything JAX can flatten into a list of arrays and rebuild. Once a type is registered, every transformation accepts it, and `grad` returns a gradient *of the same type*.
 
@@ -63,27 +63,42 @@ The file defines a dataclass `Gaussian` with fields `mean`, of shape `(d,)`, and
 
 1. Register `Gaussian` as a pytree, with both fields as leaves. One decorator does it.
 2. Implement `kl_divergence(p, q)`, the divergence $\mathrm{KL}(p \,\|\, q)$ between two Gaussians:
-   $$\mathrm{KL}(p \,\|\, q) = \tfrac12 \Big[ \operatorname{tr}(\Sigma_q^{-1} \Sigma_p) + (\mu_q - \mu_p)^\top \Sigma_q^{-1} (\mu_q - \mu_p) - d + \log\det \Sigma_q - \log\det \Sigma_p \Big].$$
+
+   $$
+   \begin{aligned}
+   \mathrm{KL}(p \,\|\, q) = \tfrac12 \Big[ & \operatorname{tr}(\Sigma_q^{-1} \Sigma_p) + (\mu_q - \mu_p)^\top \Sigma_q^{-1} (\mu_q - \mu_p) \\
+   & - d + \log\det \Sigma_q - \log\det \Sigma_p \Big].
+   \end{aligned}
+   $$
+
    Use `jnp.linalg.solve` and `jnp.linalg.slogdet`, or a Cholesky factor, never `jnp.linalg.inv`.
 3. Implement `batched_kl(ps, q)`. Here `ps` is a single `Gaussian` whose leaves carry a leading batch axis, so `ps.mean` has shape `(B, d)` and `ps.cov` has shape `(B, d, d)`. Return the `B` divergences. Use `jax.vmap`, not a loop.
 
 The tests also check `jax.grad(kl_divergence)(p, q)` against the analytic gradient,
-$$\nabla_{\mu_p} \mathrm{KL} = \Sigma_q^{-1}(\mu_p - \mu_q), \qquad \nabla_{\Sigma_p} \mathrm{KL} = \tfrac12 \big( \Sigma_q^{-1} - \Sigma_p^{-1} \big).$$
+
+$$
+\nabla_{\mu_p} \mathrm{KL} = \Sigma_q^{-1}(\mu_p - \mu_q), \qquad \nabla_{\Sigma_p} \mathrm{KL} = \tfrac12 \big( \Sigma_q^{-1} - \Sigma_p^{-1} \big).
+$$
+
 You don't write that test's code. If your divergence is right, it passes, and the gradient comes back as a `Gaussian`.
 
 ### Problem 4: The Kalman filter as a scan
 
-File: `exercises/p4_kalman.py`.
+File: [`exercises/p4_kalman.py`](exercises/p4_kalman.py).
 
 A Python `for` loop inside a traced function is unrolled: the trace records every iteration, so the jaxpr grows with the number of steps. `jax.lax.scan` records the loop body once. A filter is the textbook case of a scan, with the filter's belief as the carry.
 
 The model is the linear-Gaussian state-space model, given as the `NamedTuple` `LinearGaussianSSM` in the file:
-$$x_0 \sim \mathcal{N}(m_0, P_0), \qquad y_t = H x_t + v_t, \qquad x_{t+1} = A x_t + w_t,$$
+
+$$
+x_0 \sim \mathcal{N}(m_0, P_0), \qquad y_t = H x_t + v_t, \qquad x_{t+1} = A x_t + w_t,
+$$
+
 with $v_t \sim \mathcal{N}(0, R)$ and $w_t \sim \mathcal{N}(0, Q)$ independent, for $t = 0, \dots, T-1$. At each step the filter conditions on $y_t$ first, then predicts $x_{t+1}$.
 
 1. Implement `kalman_log_likelihood(ssm, ys)`, which returns the log marginal likelihood $\log p(y_0, \dots, y_{T-1})$ for `ys` of shape `(T, p)`. Use `jax.lax.scan` and no Python loop over time. The log likelihood is the sum over $t$ of the log density of the innovation $y_t - H m_{t|t-1}$ under $\mathcal{N}(0, S_t)$, with $S_t = H P_{t|t-1} H^\top + R$.
 2. Implement `kalman_log_likelihood_loop(ssm, ys)`, the same computation with a Python `for` loop.
-3. The finished helper `jaxpr_size(fn, *args)` in `exercises/jaxpr_tools.py` counts the equations in the jaxpr of `fn`, nested jaxprs included. Record in your report the size of both versions for $T = 10$ and $T = 100$, for the model `example_ssm()`, and say what grows and what doesn't. Then look at the jaxpr itself with `jax.make_jaxpr(kalman_log_likelihood)(example_ssm(), ys)` and find the loop body inside the `scan` equation.
+3. The finished helper `jaxpr_size(fn, *args)` in [`exercises/jaxpr_tools.py`](exercises/jaxpr_tools.py) counts the equations in the jaxpr of `fn`, nested jaxprs included. Record in your report the size of both versions for $T = 10$ and $T = 100$, for the model `example_ssm()`, and say what grows and what doesn't. Then look at the jaxpr itself with `jax.make_jaxpr(kalman_log_likelihood)(example_ssm(), ys)` and find the loop body inside the `scan` equation.
 
 The tests compare your answer with a brute-force reference that builds the full $Tp \times Tp$ covariance of the stacked observations and evaluates one multivariate normal density. They also check that your function survives `jax.jit`, `jax.vmap` over a batch of sequences, and `jax.grad` with respect to the whole `ssm`. Notice that `grad` returns a `LinearGaussianSSM`: a `NamedTuple` is already a pytree.
 

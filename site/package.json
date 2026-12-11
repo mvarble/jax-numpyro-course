@@ -1,0 +1,36 @@
+{
+    "name": "jax-numpyro-course-site",
+    "private": true,
+    "type": "module",
+    "packageManager": "pnpm@10.28.0",
+    "description": "The course as a website: the markdown in this repository, typeset with KaTeX through the mesearch packages.",
+    "scripts": {
+        "dev": "vite dev",
+        "build": "vite build",
+        "preview": "vite preview",
+        "prepare": "svelte-kit sync || echo ''",
+        "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+    },
+    "devDependencies": {
+        "@mvarble/mesearch-cms": "^0.4.1",
+        "@mvarble/mesearch-markdown": "^0.2.0",
+        "@mvarble/mesearch-ui": "^0.2.1",
+        "@sveltejs/adapter-static": "^3.0.11",
+        "@sveltejs/kit": "^2.70.4",
+        "@sveltejs/vite-plugin-svelte": "^7.1.2",
+        "@types/node": "^22.20.7",
+        "katex": "0.18.10",
+        "svelte": "^5.57.1",
+        "svelte-check": "^4.7.6",
+        "typescript": "^6.0.3",
+        "vite": "^8.0.16"
+    },
+    "engines": {
+        "node": ">=22.18"
+    },
+    "pnpm": {
+        "overrides": {
+            "katex@^0.18": "0.18.10"
+        }
+    }
+}

@@ -1,0 +1,91 @@
+/* The course's own touches on the mesearch styles. The pages are meant to read
+ * like a lecture at the board: a question, short paragraphs, derivations set
+ * out a step at a time, and a clear break between one section and the next. */
+
+.course-page {
+    text-align: left;
+    hyphens: manual;
+    -webkit-hyphens: manual;
+}
+
+/* Each part of a page starts at a rule, so the breaks between parts show. */
+.course-page h2 {
+    border-top: 1px solid var(--rule);
+    padding-top: 1.4em;
+    margin-top: 2.6em;
+}
+
+.course-page h3 {
+    margin-top: 2em;
+}
+
+/* Keep paragraphs to a comfortable line, even where the column is wide. */
+.course-page > :is(p, ul, ol, blockquote) {
+    max-width: 42rem;
+}
+
+/* Display math gets room above and below, as a board would give it, and a
+ * long equation scrolls rather than spilling into the margin. */
+.course-page .math-scroll-container {
+    margin: 1.4em 0 1.5em;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.course-page .katex-display {
+    margin: 0;
+}
+
+/* A sentence that leads into a step of a derivation sits close to it. */
+.course-page p:has(+ .math-scroll-container) {
+    margin-bottom: 0.4em;
+}
+
+.course-page figure {
+    margin: 2.2em auto;
+    text-align: center;
+}
+
+.course-page figure :is(img, svg) {
+    max-width: 100%;
+    height: auto;
+}
+
+/* The question a page answers, and the close that says what was gained, are
+ * written as blockquotes; they read as the page's frame. */
+.course-page blockquote {
+    margin: 1.6em 0;
+    padding: 0.2em 0 0.2em 1.2em;
+    border-left: 3px solid var(--kind, var(--accent));
+    color: var(--ink-soft);
+}
+
+.course-page table {
+    margin-left: 0;
+}
+
+.list h2 {
+    font: 600 var(--font-size-h2) / 1.3 var(--font-heading);
+    margin: 3rem 0 0;
+}
+
+.empty,
+.source {
+    font: var(--font-size-ui) / 1.5 var(--font-ui);
+    color: var(--muted);
+}
+
+.source {
+    margin-top: 2rem;
+}
+
+.kind-unit,
+.kind-extra {
+    --kind: var(--sequence);
+    --kind-soft: var(--sequence-soft);
+}
+
+.kind-map {
+    --kind: var(--concept);
+    --kind-soft: var(--concept-soft);
+}
