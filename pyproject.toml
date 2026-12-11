@@ -1,0 +1,16 @@
+[project]
+name = "jax-numpyro-course"
+version = "0.1.0"
+description = "Exercises for a self-study course on JAX and NumPyro"
+requires-python = ">=3.12"
+dependencies = [
+    "jax>=0.12",
+    "numpyro>=0.22",
+    "pytest>=8",
+]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+
+[tool.uv]
+package = false
